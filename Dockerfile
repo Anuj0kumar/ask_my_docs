@@ -9,7 +9,6 @@ COPY requirements.txt .
 
 # 4. Install the dependencies
 RUN pip install --no-cache-dir -r requirements.txt
-RUN pip install fastapi uvicorn pydantic
 
 # 5. Copy the rest of the application code into the container
 COPY src/ ./src/

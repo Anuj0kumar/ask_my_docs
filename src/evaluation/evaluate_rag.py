@@ -18,13 +18,14 @@ from ragas.metrics import faithfulness, context_precision
 from ragas.run_config import RunConfig  # <-- This is the key to preventing timeouts
 
 # Import Local Wrappers for our Judge
-from langchain_ollama import ChatOllama, OllamaEmbeddings
 from ragas.llms import LangchainLLMWrapper
 from ragas.embeddings import LangchainEmbeddingsWrapper
 
 # Import our backend pipeline
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from src.ui.app import initialize_backend
+from src.rag.pipeline import build_pipeline
+from src.llm import get_llm
+from src.database.vector_store import get_embedding_model
 
 def load_golden_dataset(filepath: str):
     """Loads the manually verified Q&A pairs."""
@@ -33,7 +34,7 @@ def load_golden_dataset(filepath: str):
 
 def run_evaluation():
     print("1. Initializing Local Backend Pipeline...")
-    rag_chain = initialize_backend()
+    rag_chain = build_pipeline()
     
     dataset_path = os.path.join(os.path.dirname(__file__), "../../data/evaluation/golden_dataset.json")
     golden_data = load_golden_dataset(dataset_path)
@@ -62,8 +63,8 @@ def run_evaluation():
     
     print("\n3. Initializing Ragas Judge (Local Ollama)...")
     # We use local Ollama to judge the answers. No API keys required!
-    judge_llm = LangchainLLMWrapper(ChatOllama(model="llama3.2", temperature=0))
-    judge_embeddings = LangchainEmbeddingsWrapper(OllamaEmbeddings(model="nomic-embed-text"))
+    judge_llm = LangchainLLMWrapper(get_llm())
+    judge_embeddings = LangchainEmbeddingsWrapper(get_embedding_model())
     
     print("4. Running Ragas Evaluation (Sequential processing, this will take a few minutes)...")
     

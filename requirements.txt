@@ -1,5 +1,7 @@
 # --- Document Ingestion & Splitting ---
 langchain
+langchain-core
+langchain-classic
 langchain_chroma
 langchain-community
 langchain-text-splitters
@@ -27,3 +29,8 @@ uvicorn
 pydantic
 
 slowapi
+python-dotenv
+
+# --- Tests ---
+pytest
+httpx

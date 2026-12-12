@@ -31,6 +31,9 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
+    - name: Run Tests
+      run: python -m pytest -q
+
     # Step D: Attempt to build the Docker container
     # If the Dockerfile has a syntax error, or the app is broken, this step fails.
     - name: Build Docker Image
