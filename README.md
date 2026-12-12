@@ -334,6 +334,13 @@ docker compose up -d
 
 The retrieval pipeline was evaluated using the **Ragas Framework**.
 
+## Run
+
+```bash
+python -m src.evaluation.evaluate_retrieval   # search only, no LLM
+python -m src.evaluation.evaluate_rag         # full answers, slow on a laptop
+```
+
 ## Metrics
 
 - **Context Precision**

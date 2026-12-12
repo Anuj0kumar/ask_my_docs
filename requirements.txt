@@ -10,6 +10,7 @@ PyMuPDF
 # --- Vector Database & Embeddings ---
 chromadb
 langchain-ollama
+langchain-google-genai  # optional Gemini judge for evaluation
 
 # --- Advanced Retrieval (Hybrid & Reranking) ---
 rank_bm25
