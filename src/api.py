@@ -1,12 +1,12 @@
-import os
+import secrets
 import sys
 import logging
 import time
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Request, Security, Depends
+from fastapi import FastAPI, HTTPException, Request, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import APIKeyHeader
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 import uvicorn
 
 # Import Rate Limiting modules
@@ -22,8 +22,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger("ask_my_docs_api")
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from src.ui.app import initialize_backend
+from src import config
+from src.rag.pipeline import build_pipeline, format_sources
 
 # Initialize the Rate Limiter
 limiter = Limiter(key_func=get_remote_address)
@@ -38,10 +38,12 @@ async def lifespan(app: FastAPI):
     logger.info("Starting API Server and loading RAG backend...")
     try:
         # Load the RAG chain and store it in our global dictionary
-        ml_models["rag_chain"] = initialize_backend()
+        ml_models["rag_chain"] = build_pipeline()
         logger.info("RAG backend successfully initialized.")
     except Exception as e:
-        logger.error(f"Failed to load backend (This is expected in CI environments without a DB): {e}")
+        logger.error(f"Failed to load backend, /ready will report 503: {e}")
+    if not config.API_KEY:
+        logger.error("API_KEY is not set; every /ask request will be rejected.")
     
     yield # The server runs and handles user requests here
     
@@ -76,14 +78,14 @@ app.add_middleware(
 )
 
 # --- 5. Security: API Key Authentication ---
-VALID_API_KEY = "ak-ask-my-docs-prod-777"
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
-def get_api_key(api_key_header: str = Security(api_key_header)):
-    if api_key_header != VALID_API_KEY:
+def verify_api_key(provided):
+    """Called inside the endpoint so that wrong-key attempts are rate limited too."""
+    expected = config.API_KEY
+    if not expected or not provided or not secrets.compare_digest(provided.encode(), expected.encode()):
         logger.warning("Unauthorized access attempt rejected.")
         raise HTTPException(status_code=403, detail="Forbidden: Invalid or missing API Key")
-    return api_key_header
 
 # --- 6. Middleware for Request Timing ---
 @app.middleware("http")
@@ -96,41 +98,55 @@ async def log_requests(request: Request, call_next):
 
 # --- 7. Define our Data Models (Pydantic) ---
 class QueryRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=3, max_length=1000)
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def strip_spaces(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 class SourceMetadata(BaseModel):
-    page: str | int
+    source: str
+    page: int | str
+    snippet: str
 
 class QueryResponse(BaseModel):
     answer: str
     sources: list[SourceMetadata]
 
-# --- 8. Define the API Endpoint ---
+# --- 8. Health checks ---
+@app.get("/health")
+def health():
+    """The process is running."""
+    return {"status": "ok"}
+
+@app.get("/ready")
+def ready():
+    """The RAG backend is loaded and can answer."""
+    if "rag_chain" not in ml_models:
+        raise HTTPException(status_code=503, detail="AI Backend is offline.")
+    return {"status": "ready"}
+
+# --- 9. Define the API Endpoint ---
+# A plain `def` endpoint runs in a thread pool, so one slow answer does not block other requests.
 @app.post("/api/v1/ask", response_model=QueryResponse)
-@limiter.limit("2/minute")
-async def ask_question(request: Request, query: QueryRequest, api_key: str = Depends(get_api_key)):
+@limiter.limit(config.RATE_LIMIT)
+def ask_question(request: Request, query: QueryRequest, api_key: str | None = Security(api_key_header)):
+    verify_api_key(api_key)
     logger.info(f"Received query: '{query.question}' from authorized client.")
-    
-    # Check if the AI model was successfully loaded during startup
+
     if "rag_chain" not in ml_models:
         raise HTTPException(status_code=503, detail="Service Unavailable: AI Backend is offline.")
 
     try:
-        # Retrieve the chain from our global dictionary
-        rag_chain = ml_models["rag_chain"]
-        response = rag_chain.invoke({"input": query.question})
-        
-        cited_sources = [SourceMetadata(page=doc.metadata.get("page", "Unknown")) for doc in response["context"]]
-            
-        logger.info(f"Successfully generated answer using {len(cited_sources)} sources.")
-        return QueryResponse(
-            answer=response["answer"],
-            sources=cited_sources
-        )
-        
-    except Exception as e:
-        logger.error(f"Error processing query: {str(e)}")
+        response = ml_models["rag_chain"].invoke({"input": query.question})
+        sources = format_sources(response["context"])
+        logger.info(f"Successfully generated answer using {len(sources)} sources.")
+        return QueryResponse(answer=response["answer"], sources=sources)
+
+    except Exception:
+        logger.exception("Error processing query")
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 if __name__ == "__main__":
-    uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("src.api:app", host="0.0.0.0", port=8000, reload=True)

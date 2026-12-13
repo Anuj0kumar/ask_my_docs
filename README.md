@@ -236,10 +236,41 @@ pip install -r requirements.txt
 
 ---
 
+## Configure
+
+Copy `.env.example` to `.env` and set `API_KEY`. Generate one with:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+## Build the Search Index
+
+```bash
+python -m src.ingest                        # sample report
+python -m src.ingest path/to/your_file.pdf  # your own PDF
+```
+
+Re-running replaces the entries for the same file name. Page numbers in citations are PDF page numbers, starting at 1.
+
 ## Start the API Server
 
 ```bash
 uvicorn src.api:app --reload
+```
+
+Check `http://localhost:8000/ready` before sending questions.
+
+## Start the UI
+
+```bash
+streamlit run src/ui/app.py
+```
+
+## Run Tests
+
+```bash
+python -m pytest
 ```
 
 The API will be available at:
@@ -263,11 +294,7 @@ http://localhost:8000/docs
 Before executing requests:
 
 1. Click **Authorize**
-2. Enter the development API key
-
-```
-ak-ask-my-docs-prod-777
-```
+2. Enter the `API_KEY` value from your `.env` file
 
 ---
 
@@ -276,14 +303,14 @@ ak-ask-my-docs-prod-777
 All protected endpoints require:
 
 ```
-X-API-Key: ak-ask-my-docs-prod-777
+X-API-Key: <your API_KEY>
 ```
 
 Example:
 
 ```http
 POST /api/v1/ask
-X-API-Key: ak-ask-my-docs-prod-777
+X-API-Key: <your API_KEY>
 Content-Type: application/json
 ```
 
@@ -291,16 +318,14 @@ Content-Type: application/json
 
 # 🐳 Docker Deployment
 
-Build the image:
+`docker-compose.yml` runs the API together with Ollama. Set `API_KEY` in `.env`, then:
 
 ```bash
-docker build -t ask-my-docs-api .
-```
-
-Run the container:
-
-```bash
-docker run -p 8000:8000 ask-my-docs-api
+docker compose up -d ollama
+docker compose exec ollama ollama pull llama3.2
+docker compose exec ollama ollama pull nomic-embed-text
+docker compose run --rm api python -m src.ingest
+docker compose up -d
 ```
 
 ---
@@ -308,6 +333,13 @@ docker run -p 8000:8000 ask-my-docs-api
 # 📊 Evaluation
 
 The retrieval pipeline was evaluated using the **Ragas Framework**.
+
+## Run
+
+```bash
+python -m src.evaluation.evaluate_retrieval   # search only, no LLM
+python -m src.evaluation.evaluate_rag         # full answers, slow on a laptop
+```
 
 ## Metrics
 
@@ -386,7 +418,7 @@ Future improvement:
 
 ## API Key Management
 
-The development API key is currently hardcoded.
+A single API key is read from the `API_KEY` environment variable.
 
 Future improvement:
 

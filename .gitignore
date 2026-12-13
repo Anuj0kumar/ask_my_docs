@@ -14,3 +14,5 @@ data/chroma_db/
 
 # OS Files
 .DS_Store
+# Evaluation output
+evaluation_results.csv

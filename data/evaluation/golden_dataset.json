@@ -1,12 +1,148 @@
 [
   {
     "question": "How much did global surface temperature increase above 1850–1900 during 2011–2020?",
-    "ground_truth": "Global surface temperature reached approximately 1.1°C above 1850–1900 levels during 2011–2020."
+    "ground_truth": "Global surface temperature reached approximately 1.1°C above 1850–1900 levels during 2011–2020.",
+    "evidence": [
+      "1\\.1°C"
+    ]
   },
   {
     "question": "What does the report identify as the primary cause of the observed global warming?",
-    "ground_truth": "Human activities, principally through greenhouse gas emissions, have unequivocally caused global warming. Warming from greenhouse gases, dominated by CO2 and methane, is partly masked by aerosol cooling."
+    "ground_truth": "Human activities, principally through greenhouse gas emissions, have unequivocally caused global warming. Warming from greenhouse gases, dominated by CO2 and methane, is partly masked by aerosol cooling.",
+    "evidence": [
+      "unequivocally caused global warming"
+    ]
+  },
+  {
+    "question": "What was the atmospheric CO2 concentration in 2019?",
+    "ground_truth": "410 parts per million.",
+    "evidence": [
+      "410 parts per million"
+    ]
+  },
+  {
+    "question": "How much did global mean sea level rise between 1901 and 2018?",
+    "ground_truth": "0.20 m (0.15 to 0.25 m).",
+    "evidence": [
+      "0\\.20 \\[0\\.15"
+    ]
+  },
+  {
+    "question": "How many people live in contexts that are highly vulnerable to climate change?",
+    "ground_truth": "About 3.3 to 3.6 billion people.",
+    "evidence": [
+      "3\\.3 (to|–) ?3\\.6 billion"
+    ]
+  },
+  {
+    "question": "What share of household emissions comes from the 10% of households with the highest per capita emissions?",
+    "ground_truth": "34 to 45% of consumption-based household GHG emissions.",
+    "evidence": [
+      "34[–-]45% of global"
+    ]
+  },
+  {
+    "question": "What is the remaining carbon budget from 2020 to limit warming to 1.5°C with a 50% likelihood?",
+    "ground_truth": "500 GtCO2.",
+    "evidence": [
+      "estimated to be 500 GtCO2"
+    ]
+  },
+  {
+    "question": "What warming by 2100 follows from policies implemented by the end of 2020?",
+    "ground_truth": "A median of about 3.2°C (2.2 to 3.5°C).",
+    "evidence": [
+      "3\\.2 \\[2\\.2"
+    ]
+  },
+  {
+    "question": "How much did the unit cost of solar energy fall from 2010 to 2019?",
+    "ground_truth": "By 85%.",
+    "evidence": [
+      "solar energy \\(by 85%\\)"
+    ]
+  },
+  {
+    "question": "How much did the unit cost of wind energy fall from 2010 to 2019?",
+    "ground_truth": "By 55%.",
+    "evidence": [
+      "wind energy \\(by 55%\\)"
+    ]
+  },
+  {
+    "question": "By how much must investment increase for scenarios that limit warming to 2°C or 1.5°C?",
+    "ground_truth": "Three to six times current levels for 2020 to 2030.",
+    "evidence": [
+      "factor of three to six"
+    ]
+  },
+  {
+    "question": "What climate finance goal did developed countries fall below?",
+    "ground_truth": "USD 100 billion per year by 2020.",
+    "evidence": [
+      "USD ?100 billion"
+    ]
+  },
+  {
+    "question": "What fraction of the world's population faces severe water scarcity for part of the year?",
+    "ground_truth": "Roughly half.",
+    "evidence": [
+      "half of the world.s population"
+    ]
+  },
+  {
+    "question": "How much must global methane emissions fall by 2030 in pathways that limit warming to 1.5°C?",
+    "ground_truth": "By 34% (21 to 57%) below 2019 levels.",
+    "evidence": [
+      "34 \\[21 to 57\\]%"
+    ]
+  },
+  {
+    "question": "What was the atmospheric methane concentration in 2019?",
+    "ground_truth": "1866 parts per billion.",
+    "evidence": [
+      "1866 parts per billion"
+    ]
+  },
+  {
+    "question": "How much warmer were land areas than in 1850-1900 during 2011-2020?",
+    "ground_truth": "1.59°C over land.",
+    "evidence": [
+      "1\\.59 \\[1\\.34"
+    ]
+  },
+  {
+    "question": "Is maladaptation increasing, and who does it affect the most?",
+    "ground_truth": "It is increasing and disproportionately affects vulnerable groups.",
+    "evidence": [
+      "maladaptation is also increasing"
+    ]
+  },
+  {
+    "question": "How has climate change affected food security?",
+    "ground_truth": "It has reduced food security and affected water security.",
+    "evidence": [
+      "reduced food security"
+    ]
+  },
+  {
+    "question": "What is the GDP of India in 2025?",
+    "answerable": false
+  },
+  {
+    "question": "Which company makes the cheapest electric car?",
+    "answerable": false
+  },
+  {
+    "question": "What did the COP29 conference in Baku decide?",
+    "answerable": false
+  },
+  {
+    "question": "How do I install Python on Windows?",
+    "answerable": false
+  },
+  {
+    "question": "Who won the 2022 FIFA World Cup?",
+    "answerable": false
   }
-
-  
 ]

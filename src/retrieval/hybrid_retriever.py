@@ -1,4 +1,5 @@
 import os
+import re
 from langchain_community.retrievers import BM25Retriever
 from langchain_classic.retrievers import EnsembleRetriever
 
@@ -8,6 +9,11 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
 from src.database.vector_store import load_existing_vector_store
 from src.ingestion.document_loader import load_pdf, chunk_documents
 
+def tokenize(text):
+    """Lowercase words without punctuation, so '(CH4),' matches 'ch4'."""
+    return re.findall(r"\w+", text.lower())
+
+
 def build_hybrid_retriever(chunks, vector_store):
     """
     Combines BM25 (keyword search) and Vector Database (semantic search)
@@ -16,7 +22,7 @@ def build_hybrid_retriever(chunks, vector_store):
     print("Initializing BM25 Keyword Retriever...")
     
     # 1. Initialize the BM25 Retriever with our chunks
-    bm25_retriever = BM25Retriever.from_documents(chunks)
+    bm25_retriever = BM25Retriever.from_documents(chunks, preprocess_func=tokenize)
     # We ask BM25 for the top 5 exact keyword matches
     bm25_retriever.k = 5 
     

@@ -16,11 +16,11 @@ jobs:
     steps:
     # Step A: Download our code onto the temporary server
     - name: Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     # Step B: Install the exact version of Python we used locally
     - name: Set up Python 3.11
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v6
       with:
         python-version: "3.11"
         cache: 'pip' # Caches dependencies to make future runs faster
@@ -30,6 +30,9 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
+
+    - name: Run Tests
+      run: python -m pytest -q
 
     # Step D: Attempt to build the Docker container
     # If the Dockerfile has a syntax error, or the app is broken, this step fails.

@@ -1,5 +1,7 @@
 # --- Document Ingestion & Splitting ---
 langchain
+langchain-core
+langchain-classic
 langchain_chroma
 langchain-community
 langchain-text-splitters
@@ -8,6 +10,7 @@ PyMuPDF
 # --- Vector Database & Embeddings ---
 chromadb
 langchain-ollama
+langchain-google-genai  # optional Gemini judge for evaluation
 
 # --- Advanced Retrieval (Hybrid & Reranking) ---
 rank_bm25
@@ -27,3 +30,8 @@ uvicorn
 pydantic
 
 slowapi
+python-dotenv
+
+# --- Tests ---
+pytest
+httpx
